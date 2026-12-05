@@ -1,4 +1,4 @@
-import { type Request, type Response, AlreadyKepubError, call, callBlob } from "./kepubify";
+import { type Request, type Response, AlreadyKepubError, call, callBlob } from "./kepubify.js";
 
 const scope = self as unknown as {
 	onmessage: ((e: MessageEvent<Request>) => void) | null;
