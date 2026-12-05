@@ -1,6 +1,6 @@
-import { type Input, type Options, type Request, type Response, AlreadyKepubError, contentInput, dec, getModule, withCRC32 } from "./kepubify";
+import { type Input, type Options, type Request, type Response, AlreadyKepubError, contentInput, dec, getModule, withCRC32 } from "./kepubify.js";
 
-export { AlreadyKepubError, setModule, version, revision } from "./kepubify";
+export { AlreadyKepubError, setModule, version, revision } from "./kepubify.js";
 
 /**
  * Options for {@link convert} and {@link transformContent}. The callbacks are
