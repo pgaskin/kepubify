@@ -1,6 +1,6 @@
 {
   "name": "kepubify",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "author": "Patrick Gaskin",
   "license": "MIT",
   "description": "Fast, standalone EPUB to KEPUB converter (WebAssembly)",
