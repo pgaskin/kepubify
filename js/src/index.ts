@@ -1,9 +1,9 @@
 // The main entry point, converting on the calling thread. See worker.ts for
 // the same API running in a Web Worker.
 
-import { type Input, type Options, call, callBlob, contentInput, dec, getModule, withCRC32 } from "./kepubify";
+import { type Input, type Options, call, callBlob, contentInput, dec, getModule, withCRC32 } from "./kepubify.js";
 
-export { type Options, AlreadyKepubError, setModule, version, revision } from "./kepubify";
+export { type Options, AlreadyKepubError, setModule, version, revision } from "./kepubify.js";
 
 /**
  * Converts an EPUB to a KEPUB. The EPUB may be a Blob (e.g., a File), which is

@@ -2,8 +2,7 @@
 	"compilerOptions": {
 		"strict": true,
 		"target": "ES2022",
-		"module": "ESNext",
-		"moduleResolution": "bundler",
+		"module": "nodenext",
 		"lib": ["ES2022", "DOM"],
 		"declaration": true,
 		"emitDeclarationOnly": true,
