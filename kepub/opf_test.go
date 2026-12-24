@@ -193,6 +193,24 @@ func TestTransformOPF(t *testing.T) {
 			out:  `<package xmlns="http://www.idpf.org/2007/opf"><manifest><item id="cover" properties=' cover-image' href="c.jpg"/></manifest></package>`,
 		},
 		{
+			name: "declared cover takes precedence over cover ID",
+			in:   `<package xmlns="http://www.idpf.org/2007/opf" version="3.0"><manifest><item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/><item id="art" href="art.png" media-type="image/png" properties="cover-image"/></manifest></package>`,
+		},
+		{
+			name: "declared cover takes precedence over legacy metadata",
+			in:   `<opf:package xmlns:opf="http://www.idpf.org/2007/opf"><opf:metadata><opf:meta name="cover" content="old"/></opf:metadata><opf:manifest><opf:item id="art" href="art.svg" media-type="image/svg+xml" properties="svg cover-image"/><opf:item id="old" href="old.jpg" media-type="image/jpeg"/></opf:manifest></opf:package>`,
+		},
+		{
+			name: "non-manifest cover-image property does not suppress fallback",
+			in:   `<package xmlns="http://www.idpf.org/2007/opf" xmlns:x="urn:x"><metadata><item id="other" properties="cover-image"/></metadata><manifest><x:item properties="cover-image"/><item id="cover" href="c.jpg" media-type="image/jpeg"/></manifest></package>`,
+			out:  `<package xmlns="http://www.idpf.org/2007/opf" xmlns:x="urn:x"><metadata><item id="other" properties="cover-image"/></metadata><manifest><x:item properties="cover-image"/><item id="cover" href="c.jpg" media-type="image/jpeg" properties="cover-image"/></manifest></package>`,
+		},
+		{
+			name: "similarly named property does not suppress fallback",
+			in:   `<package xmlns="http://www.idpf.org/2007/opf"><manifest><item id="other" properties="x-cover-image"/><item id="cover" href="c.jpg"/></manifest></package>`,
+			out:  `<package xmlns="http://www.idpf.org/2007/opf"><manifest><item id="other" properties="x-cover-image"/><item id="cover" href="c.jpg" properties="cover-image"/></manifest></package>`,
+		},
+		{
 			name: "id with quotes",
 			in:   `<package xmlns="http://www.idpf.org/2007/opf"><metadata><meta name="cover" content="a'&quot;b"/></metadata><manifest><item id='a&apos;"b'/></manifest></package>`,
 			out:  `<package xmlns="http://www.idpf.org/2007/opf"><metadata><meta name="cover" content="a'&quot;b"/></metadata><manifest><item id='a&apos;"b' properties="cover-image"/></manifest></package>`,

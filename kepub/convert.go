@@ -40,7 +40,7 @@ const nsOCF = "urn:oasis:names:tc:opendocument:xmlns:container"
 //
 // For the OPF:
 //
-//   - [mandatory] add the cover-image property to the cover.
+//   - [mandatory] add the cover-image property to the cover if not already declared.
 //     Kobo only supports the standardized EPUB3-style method of specifying the
 //     cover (`manifest>item[properties="cover-image"]`), but most older EPUBs
 //     will reference the manifest item with a meta element like
