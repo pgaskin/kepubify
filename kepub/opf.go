@@ -57,17 +57,28 @@ func transformOPF(w io.Writer, r io.Reader, m *manifestHrefs) error {
 		pos   htmlstream.Pos
 	}
 	var (
-		coverID   = "cover"
-		coverMeta = -1 // cover meta depth
-		ids       = map[string]element{}
+		coverID       = "cover"
+		coverMeta     = -1 // cover meta depth
+		ids           = map[string]element{}
+		manifest      bool
+		declaredCover bool
 	)
 	rd := htmlstream.NewReader(bytes.NewReader(opf))
 	rd.SetMode(htmlstream.XML)
 	for tok := range rd.All() {
+		depth := rd.Depth()
+		if tok.Kind() == htmlstream.EndTag && depth == 2 {
+			manifest = false
+		}
 		if tok.Kind() != htmlstream.StartTag {
 			continue
 		}
-		depth := rd.Depth()
+		if depth == 2 {
+			manifest = tok.Opens() && isManifest(tok)
+		}
+		if depth == 3 && manifest && isManifestItem(tok) && slices.Contains(strings.Fields(attrValue(tok, "properties")), "cover-image") {
+			declaredCover = true
+		}
 		if isCoverMeta(tok) && (coverMeta < 0 || depth < coverMeta) {
 			coverMeta, coverID = depth, "cover"
 			if a, ok := tok.Attr("content"); ok {
@@ -83,8 +94,10 @@ func transformOPF(w io.Writer, r io.Reader, m *manifestHrefs) error {
 	if err := rd.Err(); err != nil {
 		return err
 	}
+	// The EPUB3 manifest declaration takes precedence over legacy hints. Only
+	// add the property when the manifest does not already declare a cover.
 	cover, ok := ids[coverID]
-	if !ok {
+	if declaredCover || !ok {
 		cover.pos = -1
 	}
 

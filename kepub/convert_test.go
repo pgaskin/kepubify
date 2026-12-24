@@ -415,6 +415,32 @@ func TestConvert(t *testing.T) {
 	}.Run(t)
 
 	ConvertTestCase{
+		What: "with EPUB3 cover image and cover page ID",
+		EPUB: overlayMapFS(testEPUB, fstest.MapFS{
+			"OEBPS/content.opf": &fstest.MapFile{
+				Data: []byte(strings.NewReplacer(
+					`id="cover" href="cover.png" media-type="image/png"`, `id="art" href="cover.png" media-type="image/png" properties="cover-image"`,
+					`id="xhtml_title"`, `id="cover"`,
+					`idref="xhtml_title"`, `idref="cover"`,
+				).Replace(string(testEPUB["OEBPS/content.opf"].Data))),
+				Mode: testEPUB["OEBPS/content.opf"].Mode,
+			},
+		}),
+		Checks: []ShouldFunc{
+			FileShould("OEBPS/content.opf", func(contents string) error {
+				if strings.Count(contents, "cover-image") != 1 || !strings.Contains(contents, `id="art" href="cover.png" media-type="image/png" properties="cover-image"`) {
+					return fmt.Errorf("expected only the declared cover image to have cover-image")
+				}
+				if !strings.Contains(contents, `id="cover" href="xhtml/title.xhtml" media-type="application/xhtml+xml"/>`) {
+					return fmt.Errorf("cover page manifest item was changed")
+				}
+				return nil
+			}),
+			ShouldBeUnchanged("OEBPS/cover.png"),
+		},
+	}.Run(t)
+
+	ConvertTestCase{
 		What:        "with cover fix forced",
 		EPUB:        testEPUB,
 		ShouldError: false,
